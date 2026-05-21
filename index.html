@@ -336,7 +336,10 @@
 </div>
 
 <div id="previewSection" style="display:none;">
-  <div class="stats" id="stats"></div>
+  <div class="stats" id="stats" style="display:flex;align-items:center;justify-content:space-between;">
+    <span id="statsText"></span>
+    <button id="clearBtn" style="background:none;border:1px solid #444;color:#aaa;border-radius:6px;padding:2px 10px;font-size:12px;cursor:pointer;">清空</button>
+  </div>
 
   <div class="toggle-row">
     <label class="toggle">
@@ -413,9 +416,15 @@
   naturalRatio.addEventListener('change', renderPreview);
 
   function addFiles(newFiles) {
-    files = newFiles.filter(f => f.type.startsWith('image/'));
+    newFiles.forEach(f => { if (f.type.startsWith('image/')) files.push(f); });
     renderPreview();
   }
+
+  document.getElementById('clearBtn').onclick = () => {
+    files = [];
+    fileInput.value = '';
+    renderPreview();
+  };
 
   function renderPreview() {
     if (files.length === 0) { previewSection.style.display = 'none'; return; }
@@ -424,7 +433,7 @@
     previewGrid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
     previewGrid.className = 'preview-grid' + (naturalRatio.checked ? ' natural' : '');
     previewGrid.innerHTML = '';
-    document.getElementById('stats').innerHTML = `共 <span>${files.length}</span> 张图片`;
+    document.getElementById('statsText').innerHTML = `共 <span>${files.length}</span> 张图片`;
     files.forEach((f, i) => {
       const wrap = document.createElement('div');
       wrap.className = 'preview-wrap';

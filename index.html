@@ -532,22 +532,28 @@
 
     setProgress(100, '完成！');
 
-    setTimeout(() => {
+    setTimeout(async () => {
       progressWrap.style.display = 'none';
       generateBtn.disabled = false;
-      resultImg.src = dataUrl;
+
+      // 用 blob URL 替代 data URL，iOS Chrome 长按才能显示"存储到照片"
+      const blob = await (await fetch(dataUrl)).blob();
+      if (window._prevBlobUrl) URL.revokeObjectURL(window._prevBlobUrl);
+      const blobUrl = URL.createObjectURL(blob);
+      window._prevBlobUrl = blobUrl;
+      resultImg.src = blobUrl;
+
       const sizeStr = sizeKB >= 1024 ? (sizeKB/1024).toFixed(1) + ' MB' : sizeKB + ' KB';
       resultSize.innerHTML = `文件大小 <span>${sizeStr}</span> · 质量 <span>${Math.round(quality*100)}%</span>`;
       result.style.display = 'block';
       downloadBtn.onclick = async () => {
-        const blob = await (await fetch(dataUrl)).blob();
         const file = new File([blob], 'collage.jpg', { type: 'image/jpeg' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({ files: [file], title: '拼图' });
         } else {
           const a = document.createElement('a');
           a.download = 'collage.jpg';
-          a.href = dataUrl;
+          a.href = blobUrl;
           a.click();
         }
       };

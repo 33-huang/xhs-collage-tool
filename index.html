@@ -539,11 +539,17 @@
       const sizeStr = sizeKB >= 1024 ? (sizeKB/1024).toFixed(1) + ' MB' : sizeKB + ' KB';
       resultSize.innerHTML = `文件大小 <span>${sizeStr}</span> · 质量 <span>${Math.round(quality*100)}%</span>`;
       result.style.display = 'block';
-      downloadBtn.onclick = () => {
-        const a = document.createElement('a');
-        a.download = 'collage.jpg';
-        a.href = dataUrl;
-        a.click();
+      downloadBtn.onclick = async () => {
+        const blob = await (await fetch(dataUrl)).blob();
+        const file = new File([blob], 'collage.jpg', { type: 'image/jpeg' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: '拼图' });
+        } else {
+          const a = document.createElement('a');
+          a.download = 'collage.jpg';
+          a.href = dataUrl;
+          a.click();
+        }
       };
     }, 400);
   });

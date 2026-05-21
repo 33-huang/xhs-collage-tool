@@ -413,7 +413,7 @@
   naturalRatio.addEventListener('change', renderPreview);
 
   function addFiles(newFiles) {
-    newFiles.forEach(f => { if (f.type.startsWith('image/')) files.push(f); });
+    files = newFiles.filter(f => f.type.startsWith('image/'));
     renderPreview();
   }
 
